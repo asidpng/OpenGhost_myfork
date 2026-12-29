@@ -2791,6 +2791,7 @@ class Chat {
   const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
   // An answer counts as the work of open steps only in the turn it was given.
   conv.planAnswered = false;
+  conv.avatarOutcome = null;
   return conv.turn = { id, controller: new AbortController(), config, browser: this.browserOf(conv), part: null, parts: [], next: null, queue: [], pills: [], approvals: new Set(), tool: '', text: false, writing: false, retryBudget: { used: 0 }, reconnecting: false };
  }
 
@@ -4174,6 +4175,7 @@ class Chat {
 
   const queued = turn.queue.splice(0);
   const abortedAll = turn.controller.signal.aborted && !turn.sendQueuedAfter;
+  conv.avatarOutcome = {state: abortedAll ? 'stopped' : multiEntry.responses?.every(r => r.status === 'error') ? 'failed' : 'done', at: Date.now()};
 
   if (conv.record && this.library.chat(conv.id)) {
    this.save(conv);
@@ -5219,6 +5221,7 @@ class Chat {
  async end(conv, turn, error, finish) {
   if (conv.turn !== turn) return;
   const { view, entry } = turn.part, aborted = error?.name === 'AbortError';
+  conv.avatarOutcome = {state: aborted ? 'stopped' : error ? 'failed' : turn.waits ? 'wait' : 'done', at: Date.now()};
   for (const pending of turn.approvals) pending.card.settle('deny');
   conv.turn = null;
   Desk.leave(conv);

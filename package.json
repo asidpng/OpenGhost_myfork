@@ -43,6 +43,7 @@
     "test:post152-ownership-ui": "electron tests/post152-ownership-ui.cjs",
     "test:post152-storage-ui": "electron tests/post152-storage-ui.cjs",
     "test:post152-ui": "node tests/post152-audit.cjs",
+    "test:avatars-ui": "electron tests/agent-avatars-ui.cjs",
     "start": "electron .",
     "shortcut": "electron . --create-shortcut",
     "dist": "electron-builder --win nsis --publish never",
@@ -110,6 +111,7 @@
     }
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.128.0"
+    "@anthropic-ai/sdk": "^0.128.0",
+    "@meowsora/bloub-core": "3.0.1"
   }
 }

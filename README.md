@@ -113,6 +113,12 @@ The magnifier, or Ctrl+K, opens a search in the middle of the chat. Type, and th
 
 To explore another direction, fork a conversation from any message or from its menu. The new chat continues from that point without changing the original; its notes, mini chat, folder and password come along.
 
+## Live agent avatars
+
+Ghost and Chat conversations have animated avatars that reflect real agent activity. Open Settings → Avatars to choose a default shape, material or color, or use a conversation's three-dot menu → Edit avatar to customize only that chat. A chat can hide its avatar or return to the default; the global switch restores native row indicators without forgetting individual styles.
+
+The renderer uses [Bloub Core](https://github.com/meowsora/bloub) (MIT), pinned in the lockfile. Rendering is local, with a bounded number of animated canvases and a static fallback when WebGL is unavailable. Test the actual Electron interface with npm run test:avatars-ui.
+
 ## Quick chat, from anywhere
 
 Press Alt+Space, or the combination you set in Settings, and a small chat comes up over whatever is on screen: first its message field, then the rest. It is a full agent, called from anywhere: ask, read the answer, press Esc. It picks its own model and effort, searches the web, and keeps its chats in the list with a bolt; the arrows in its head open the chat in the app. Give its agent a task and close it, and the agent goes on with the app out of the way: the chat is marked when the answer is there, and you never had to open OpenGhost. With nothing to do, a closed quick chat sleeps.

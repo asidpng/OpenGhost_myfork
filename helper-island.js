@@ -86,6 +86,7 @@ class HelperIsland {
    if (this.state === 'open' && !event.composedPath().includes(root)) this.close();
   }, true);
   window.addEventListener('helpers-change', event => { if (!event.detail?.conv || event.detail.conv === this.chat.active) this.sync(); });
+  window.addEventListener('agent-avatar:visibility',()=>{ if(this.state==='open') this.paint(); });
   new ResizeObserver(() => this.place()).observe(main);
   if (plan) {
    // The plan's capsule changes its width (a new step, the ring alone) and comes and goes; this one follows it.
@@ -191,7 +192,8 @@ class HelperIsland {
   row.dataset.id = helper.id;
   const top = element('button', 'helper-row');
   top.type = 'button';
-  top.append(ghost(helper.tone), element('span', 'helper-name'), element('span', 'helper-time'), element('span', 'helper-model'), element('span', 'helper-deed'));
+  const avatar = window.AgentAvatars?.preferences().enabled ? document.createElement('agent-avatar') : ghost(helper.tone);
+  top.append(avatar, element('span', 'helper-name'), element('span', 'helper-time'), element('span', 'helper-model'), element('span', 'helper-deed'));
   const more = element('div', 'helper-more');
   const log = element('ol', 'helper-log');
   const form = element('form', 'helper-form');
@@ -215,7 +217,12 @@ class HelperIsland {
   row.className = `helper-lane is-${helper.asking ? 'asking' : helper.state}${this.opened.has(helper.id) ? ' is-opened' : ''}`;
   const top = row.querySelector('.helper-row');
   top.setAttribute('aria-expanded', String(this.opened.has(helper.id)));
-  top.querySelector('ghost-thinking').classList.toggle('is-resting', !working);
+  let avatar = top.querySelector('agent-avatar');
+  const enabled=!!window.AgentAvatars?.preferences().enabled;
+  if(enabled && !avatar){avatar=document.createElement('agent-avatar');top.firstElementChild.replaceWith(avatar);}
+  if(!enabled && avatar){avatar.replaceWith(ghost(helper.tone));avatar=null;}
+  if (avatar) avatar.bind(() => AgentAvatars.helperState(helper), {tone:helper.tone, active:working});
+  else top.querySelector('ghost-thinking')?.classList.toggle('is-resting', !working);
   top.querySelector('.helper-name').textContent = helper.title;
   const modelEl = top.querySelector('.helper-model');
   if (modelEl) {

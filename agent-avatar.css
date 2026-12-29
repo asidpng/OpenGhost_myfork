@@ -1,0 +1,59 @@
+/* A living avatar takes the original status mark's place. No row/title movement. */
+.chat-row.has-agent-avatar .chat-dot {opacity:0;transform:scale(.2)}
+.chat-row.has-agent-avatar .chat-mark {width:28px;height:28px}
+.chat-row.has-live-agent-status .chat-time {display:none!important}
+.chat-agent-status {flex:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-weight:500;color:rgba(var(--fg-rgb),.72)}
+.chat-agent-status[hidden] {display:none!important}
+.chat-mark agent-avatar {
+  position:absolute; width:32px; height:32px;
+  inset:auto; top:50%; left:50%; transform:translate(-50%,-50%);
+}
+.helper-row:has(agent-avatar) {grid-template-columns:36px 1fr auto}
+.helper-row agent-avatar {grid-row:span 2;align-self:start;width:36px;height:36px;margin-top:1px}
+.helper-row agent-avatar[data-state="stopped"] {opacity:.72}
+
+/* Avatar editor: native settings colors and a single large live player. */
+.avatar-editor{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin:12px 0 24px}
+.avatar-preview{display:grid;justify-items:center;gap:8px;position:relative;min-width:0;padding:14px 14px 12px;border:1px solid rgba(var(--fg-rgb),.1);border-radius:18px;background:radial-gradient(ellipse at 50% 30%,rgba(var(--fg-rgb),.08),transparent 75%),rgba(var(--fg-rgb),.035)}
+.avatar-preview-tag{font-size:10px;font-weight:600;letter-spacing:.11em;opacity:.5}
+.avatar-preview agent-avatar{width:156px;height:156px;max-width:100%}
+.avatar-preview-state{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;max-width:300px}
+.avatar-preview-state .avatar-label{font-size:12px;opacity:.75}
+.avatar-select{font:inherit;font-size:12px;color:inherit;background:rgba(var(--fg-rgb),.06);border:1px solid rgba(var(--fg-rgb),.12);border-radius:8px;padding:6px;max-width:55%}
+.avatar-select option{color:CanvasText;background:Canvas}
+.avatar-controls{display:grid;gap:15px;min-width:0}
+.avatar-section{display:grid;gap:8px;min-width:0}
+.avatar-field-head{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.avatar-selected-name,.avatar-color-value{font-size:12px;opacity:.65}
+.avatar-color-value{margin-left:auto;font-variant-numeric:tabular-nums}
+.avatar-shape-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.avatar-shape-option,.avatar-material-option{min-width:0;font:inherit;color:inherit;border:1px solid transparent;border-radius:10px;background:rgba(var(--fg-rgb),.045);cursor:pointer;transition:background .16s ease,border-color .16s ease}
+.avatar-shape-option{display:grid;place-items:center;aspect-ratio:1;max-height:46px;padding:4px;--avatar-eye:var(--chat-bg,#111)}
+.avatar-shape-option svg{width:100%;height:100%;max-width:29px;max-height:29px}
+.avatar-shape-option:hover,.avatar-material-option:hover{background:rgba(var(--fg-rgb),.1)}
+.avatar-shape-option[aria-pressed="true"],.avatar-material-option[aria-pressed="true"]{border-color:rgba(var(--fg-rgb),.60);background:rgba(var(--fg-rgb),.13)}
+.avatar-material-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.avatar-material-option{padding:9px 3px;font-size:12px}
+.avatar-swatch-grid{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.avatar-swatch{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid rgba(var(--fg-rgb),.18);background:var(--swatch);cursor:pointer;padding:0}
+.avatar-swatch[aria-pressed="true"]{outline:2px solid currentColor;outline-offset:2px}
+.avatar-color-input{background:transparent;border:0;width:28px;height:26px;padding:0;cursor:pointer}
+.avatar-helper-section{border-top:1px solid rgba(var(--fg-rgb),.1);padding-top:12px}
+.avatar-helper-label{display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer}
+.avatar-helper-toggle{accent-color:currentColor;width:16px;height:16px;flex:none}
+.avatar-editor-footer{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.avatar-editor-footer .settings-hint{margin:0}
+.avatar-preview-state,.avatar-field-head{min-width:0}
+#settings-avatars{container-type:inline-size}@container(min-width:480px){.avatar-editor{grid-template-columns:minmax(155px,.82fr) minmax(0,1.18fr);align-items:start}.avatar-preview{position:sticky;top:8px}.avatar-shape-grid{grid-template-columns:repeat(7,minmax(0,1fr))}}
+@container(max-width:300px){.avatar-shape-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.avatar-material-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.avatar-shape-option,.avatar-material-option{transition:none}}
+
+/* Per-chat picker uses the same native dialog and same editor without the global navigation. */
+.avatar-chat-dialog.settings{--settings-nav:0px;width:min(670px,calc(100% - 32px));height:auto;max-height:calc(100% - 32px)}
+.avatar-chat-dialog .settings-page{margin:var(--chat-gap);overflow-y:auto;scrollbar-width:thin}
+.avatar-chat-title{font-size:13px;font-weight:600;opacity:.66;margin:0 0 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.avatar-chat-content{container-type:inline-size}
+.avatar-visibility-section{padding-bottom:10px;border-bottom:1px solid rgba(var(--fg-rgb),.1)}
+/* A special row can have a customized avatar; the native branch/clock/bolt stays as a small corner marker. */
+.chat-row.has-agent-avatar :is(.chat-fork,.chat-bolt,.chat-routine){z-index:2;inset:auto;left:-3px;bottom:-2px;width:13px;height:13px;border-radius:50%;background:var(--chat-bg)}
+.chat-row.has-agent-avatar :is(.chat-fork,.chat-bolt,.chat-routine) .glyph{width:9px;height:9px}

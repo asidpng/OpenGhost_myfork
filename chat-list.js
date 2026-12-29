@@ -181,6 +181,7 @@ class ChatList {
    items: id => this.menuItems(id),
    act: (name, id, row, from) => {
     if (name === 'rename') this.rename(id);
+    else if (name === 'avatar') window.AvatarSettings?.openChat(this.library,id,row);
     else if (name === 'split') this.onSplit?.(id);
     else if (name === 'fork') this.onFork?.(id);
     else if (name === 'move-workspace') this.onMoveWorkspace?.(id);
@@ -196,6 +197,7 @@ class ChatList {
   });
   this.query = '';
   this.workspace = 'ghost';
+  window.addEventListener('agent-avatar:visibility',()=>this.render());
   this.rows = new Map();
   this.groups = new Map();
   this.glide = element('div', 'chats-glide');
@@ -244,6 +246,7 @@ class ChatList {
   const moveBusy = canMove && !!this.chat.isChatActive?.(id);
   return [
    { name: 'rename', label: I18n.t('chat.rename'), icon: Glyphs.pencil, disabled: item.rename.disabled },
+   ...(record && !record.lock && window.AvatarSettings ? [{ name:'avatar', label:I18n.t('chat.avatar'), icon:Glyphs.ghost }] : []),
    ...(this.onSplit && this.chat.activeId !== id && !this.chat.workspace?.viewOfId(id) ? [{ name: 'split', label: I18n.t('split.open'), icon: Glyphs.split, disabled: this.chat.workspace && !this.chat.workspace.canFit() }] : []),
    ...(this.onFork ? [{ name: 'fork', label: I18n.t('chat.fork'), icon: Glyphs.fork, disabled: this.library.isLocked(id) }] : []),
    ...(canMove ? [{ name: 'move-workspace', label: I18n.t(plain ? 'chat.moveToGhost' : 'chat.moveToChat'), icon: plain ? Glyphs.ghost : Glyphs.bubble, disabled: moveBusy }] : []),
@@ -379,6 +382,8 @@ class ChatList {
   photo.decoding = 'async';
   const meta = element('span', 'chat-meta');
   const time = element('span', 'chat-time');
+  const avatarStatus = element('span', 'chat-agent-status');
+  avatarStatus.hidden = true;
   const actions = element('span', 'chat-actions');
   const rename = action('chat-action is-rename', 'rename', Glyphs.pencil);
   const split = action('chat-action is-split-action', 'split', Glyphs.split);
@@ -393,11 +398,11 @@ class ChatList {
   more.setAttribute('aria-haspopup', 'menu');
   split.hidden = true;
   actions.append(split, pin, more);
-  line.append(time, said);
+  line.append(avatarStatus, time, said);
   body.append(title, line);
   meta.append(photo, actions);
   row.append(mark, body, meta);
-  return { row, mark, title, time, said, photo, shown: null, rename, split, lock, pin, remove, ghost: null, pinned: null, guarded: null, locked: null, veil: 0, confirm: false, timer: 0, editing: null };
+  return { row, mark, title, time, said, photo, avatarStatus, shown: null, rename, split, lock, pin, remove, ghost: null, pinned: null, guarded: null, locked: null, veil: 0, confirm: false, timer: 0, editing: null };
  }
 
  paint(item, chat) {
@@ -429,7 +434,24 @@ class ChatList {
    label(item.pin, I18n.t(chat.pinned ? 'chat.unpin' : 'chat.pin'));
   }
   const busy = this.chat.isBusy(chat.id);
-  this.busy(item, busy);
+  // Ghost and Chat rows use Bloub; special rows keep their native marks unless customized.
+  const customAvatar = window.AgentAvatars?.chatStyle(chat.avatarAppearance);
+  const showAvatar = !!window.AgentAvatars?.visibleFor(chat) && (customAvatar || (!chat.quick && !routine && !item.row.classList.contains('is-forked')));
+  item.row.classList.toggle('has-agent-avatar', showAvatar);
+  if (showAvatar) {
+   if (!item.avatar) { item.avatar = document.createElement('agent-avatar'); item.mark.append(item.avatar); }
+   item.avatarStatusUpdate ||= (state, label) => {
+    const live = state !== 'idle';
+    item.avatarStatus.hidden = !live;
+    item.avatarStatus.textContent = live ? label : '';
+    item.row.classList.toggle('has-live-agent-status', live);
+   };
+   item.avatar.bind(() => AgentAvatars.stateFor(this.chat, chat.id), { active, look:()=>AgentAvatars.chatStyle(this.library.chat(chat.id)?.avatarAppearance), onStatus:item.avatarStatusUpdate });
+  } else if (item.avatar) {
+   item.avatar.remove(); item.avatar = null;
+   item.avatarStatusUpdate('idle','');
+  }
+  this.busy(item, busy, showAvatar);
   // Locking waits for the reply to finish, the same as changing the model.
   item.lock.disabled = busy;
  }
@@ -517,8 +539,9 @@ class ChatList {
   document.addEventListener('pointerdown', outside, true);
  }
 
- busy(item, on) {
+ busy(item, on, avatar = false) {
   item.row.classList.toggle('is-busy', on);
+  on = on && !avatar;
   if (on && !item.ghost) {
    const ghost = item.ghost = document.createElement('ghost-thinking');
    item.mark.append(ghost);

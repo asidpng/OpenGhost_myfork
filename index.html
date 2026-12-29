@@ -28,6 +28,7 @@
   <link rel="stylesheet" href="scenarios.css">
   <link rel="stylesheet" href="composer-improve.css">
   <link rel="stylesheet" href="media.css">
+  <link rel="stylesheet" href="agent-avatar.css">
   <script src="desktop.js"></script>
   <script src="theme.js"></script>
   <script src="chat-texture.js"></script>
@@ -167,6 +168,10 @@
           <svg class="settings-tab-icon is-contrast" viewBox="30 30 60 60" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="60" cy="60" r="21"/><path class="half" d="M60 39a21 21 0 0 1 0 42z" fill="currentColor"/></svg>
           <span data-i18n="settings.appearance">Appearance</span>
         </button>
+        <button type="button" class="settings-tab" role="tab" data-page="avatars" aria-controls="settings-avatars" aria-selected="false" tabindex="-1">
+          <svg class="settings-tab-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 52V29a20 20 0 0 1 40 0v23l-10-7-10 7-10-7z"/><path d="M25 29v4m14-4v4"/></svg>
+          <span data-i18n="settings.avatars">Avatars</span>
+        </button>
         <button type="button" class="settings-tab" role="tab" data-page="about" aria-controls="settings-about" aria-selected="false" tabindex="-1">
           <svg class="settings-tab-icon is-info" viewBox="30 30 60 60" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="60" cy="60" r="21"/><path d="M60 59v11"/><path class="info-dot" d="M60 49v.1"/></svg>
           <span data-i18n="settings.about">About</span>
@@ -190,6 +195,7 @@
       </div>
       <div class="settings-panel" id="settings-usage" role="tabpanel" data-page="usage" aria-labelledby="settings-page-title" hidden></div>
       <div class="settings-panel" id="settings-appearance" role="tabpanel" data-page="appearance" aria-labelledby="settings-page-title" hidden></div>
+      <div class="settings-panel" id="settings-avatars" role="tabpanel" data-page="avatars" aria-labelledby="settings-page-title" hidden></div>
       <div class="settings-panel" id="settings-about" role="tabpanel" data-page="about" aria-labelledby="settings-page-title" hidden></div>
     </section>
     <div class="scrollbar settings-scrollbar" aria-hidden="true"><div class="scrollbar-thumb"></div></div>
@@ -324,6 +330,7 @@
   <script src="helpers.js"></script>
   <script src="row-menu.js"></script>
   <script src="place-menu.js"></script>
+  <script src="agent-avatar.js"></script>
   <script src="chat-list.js"></script>
   <script src="spotlight.js"></script>
   <script src="skill-picker.js"></script>
@@ -359,6 +366,7 @@
   <script src="calendar-agent.js"></script>
   <script src="workspace-mode.js"></script>
   <script src="script.js"></script>
+  <script src="avatar-settings.js"></script>
   <script src="quick-chat.js"></script>
   <script src="splash.js"></script>
 </body>
